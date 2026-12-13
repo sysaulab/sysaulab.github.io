@@ -11,6 +11,96 @@
   <link rel="icon" href="favicon.ico">
 
   <link href="nav.css" rel="stylesheet">
+
+  <style>
+    /* ---------- Full-width feature hero ---------- */
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.75rem, 3vw, 1.5rem);
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0 0 clamp(1rem, 3vw, 1.75rem);
+      padding: clamp(0.5rem, 2vw, 1rem);
+      background: #fff;
+      color: #000;
+      font-family: Helvetica, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      text-decoration: none;
+      border-radius: 14px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .feature-icon {
+      flex: 0 0 auto;
+      display: block;
+      width: clamp(64px, 16vw, 128px);
+      height: clamp(64px, 16vw, 128px);
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .feature-text {
+      min-width: 0;
+    }
+
+    .feature-title {
+      display: block;
+      font-size: clamp(1.05rem, 3.4vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+    }
+
+    .feature-sub {
+      display: block;
+      margin-top: 0.2em;
+      font-size: clamp(0.8rem, 2.4vw, 1.05rem);
+      font-weight: 400;
+      line-height: 1.3;
+      opacity: 0.72;
+    }
+
+    .feature:hover .feature-title,
+    .feature:focus-visible .feature-title {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+
+    .feature:focus-visible {
+      outline: 2px solid #000;
+      outline-offset: 3px;
+    }
+
+    /* ---------- Cards: one single row ---------- */
+    .grid {
+      display: grid;
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: clamp(0.4rem, 1.4vw, 1rem);
+    }
+
+    .grid > li {
+      min-width: 0;
+    }
+
+    /* On narrow screens, let the row scroll instead of crushing the cards */
+    @media (max-width: 700px) {
+      .grid {
+        grid-auto-columns: 40vw;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0.5rem;
+      }
+
+      .grid > li {
+        scroll-snap-align: start;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -20,6 +110,16 @@
   </header>
 
   <main>
+
+    <a class="feature" href="crayon/index.html">
+      <img class="feature-icon" src="crayon/crayon.jpg" alt=""
+           width="300" height="300" loading="eager" decoding="async">
+      <span class="feature-text">
+        <span class="feature-title">Crayon</span>
+        <span class="feature-sub">a programming language for kids</span>
+      </span>
+    </a>
+
     <ul class="grid">
       <li>
         <a class="card" href="apps/index.html">
@@ -71,4 +171,4 @@
   </footer>
 
 </body>
-</html>
+</html>z
