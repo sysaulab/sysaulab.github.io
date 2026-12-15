@@ -167,6 +167,14 @@
       margin: 0 0 0.9rem;
     }
 
+    section.block > p.lead {
+      margin: -0.35rem 0 1rem;
+      font-size: clamp(0.9rem, 2.2vw, 1rem);
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
     .features {
       list-style: none;
       margin: 0;
@@ -216,6 +224,39 @@
       margin: 0.7rem 0 0;
       font-size: 0.875rem;
       color: var(--muted);
+    }
+
+    /* ---------- User-defined syntax ---------- */
+    .syntax-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: clamp(0.75rem, 2vw, 1.1rem);
+    }
+
+    .syntax-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .syntax-card h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .syntax-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .syntax-card pre {
+      flex: 1 1 auto;
     }
 
     /* ---------- Download ---------- */
@@ -311,8 +352,8 @@
           <span>Short, readable commands — <code>pen</code>, <code>fullcircle</code>, <code>loop</code> — no punctuation to memorize.</span>
         </li>
         <li>
-          <strong>Localizable core</strong>
-          <span>The core language can be translated, so children can program in their own language.</span>
+          <strong>User-defined syntax</strong>
+          <span>All language keywords live in the header. Edit them to translate Crayon into any human language or custom vocabulary.</span>
         </li>
       </ul>
     </section>
@@ -335,6 +376,44 @@ fullrectangle 700 760 100 140</code></pre>
       </p>
     </section>
 
+<!-- ---------- User-defined syntax ---------- -->
+    <section class="block" id="syntax">
+      <h2>User-defined syntax</h2>
+      <p class="lead">
+        Crayon separates its core engine from its surface keywords. Every command is defined in a header file, and a built-in transpiler maps your chosen keywords back to the core language before running.
+      </p>
+
+      <div class="syntax-grid">
+        <div class="syntax-card">
+          <h3>1. Define your commands in the header</h3>
+          <p>Replace the default English keywords with French, Spanish, or any theme a child prefers.</p>
+          <pre><code># Example header mapping (French)
+clear         -> effacer
+pen           -> crayon
+fullcircle    -> cercleplein
+fullrectangle -> rectangleplein
+fullpolygon   -> polygoneplein</code></pre>
+        </div>
+
+        <div class="syntax-card">
+          <h3>2. Write code in your own language</h3>
+          <p>The transpiler handles the rest — producing the exact same house under the sun.</p>
+          <pre><code>effacer skyblue
+crayon yellow
+cercleplein 800 300 100
+
+crayon brown
+rectangleplein 550 600 400 300
+crayon red
+polygoneplein 520 600 750 420 980 600</code></pre>
+        </div>
+      </div>
+
+      <p class="hint">
+        Swap headers to localize Crayon for a classroom, invent playful command names, or share custom dialects.
+      </p>
+    </section>
+
     <!-- ---------- Download / install ---------- -->
     <section class="block" id="install">
       <h2>Download &amp; install</h2>
@@ -344,7 +423,7 @@ fullrectangle 700 760 100 140</code></pre>
         <div class="download-card">
           <h3>Windows</h3>
           <p>Download the installer and run it. That's all.</p>
-          <a class="btn primary" href="Crayon-1.0.1.msi" download>Crayon-1.0.1.msi</a>
+          <a class="btn primary" href="Crayon-1.1.0.msi" download>Crayon-1.1.0.msi</a>
         </div>
 
         <div class="download-card">
@@ -355,8 +434,8 @@ fullrectangle 700 760 100 140</code></pre>
             <li>Open a terminal in the unpacked folder.</li>
             <li>Follow the build instructions in the included README.</li>
           </ol>
-          <!-- Replace the href below with the real source-code URL or archive. -->
           <a class="btn" href="https://github.com/sysaulab/crayon">Download source code</a>
+          <a class="btn" href="Crayon-1.1.0.zip">Download Universal Build (unsigned)</a>
         </div>
 
       </div>
