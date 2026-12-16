@@ -168,11 +168,23 @@
     }
 
     section.block > p.lead {
-      margin: -0.35rem 0 1rem;
+      margin: -0.35rem 0 0.85rem;
       font-size: clamp(0.9rem, 2.2vw, 1rem);
-      line-height: 1.55;
+      line-height: 1.6;
       color: var(--muted);
       max-width: 68ch;
+    }
+
+    section.block > p.lead:last-of-type {
+      margin-bottom: 1.15rem;
+    }
+
+    section.block p code,
+    .features code {
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 5px;
     }
 
     .features {
@@ -226,7 +238,7 @@
       color: var(--muted);
     }
 
-    /* ---------- User-defined syntax ---------- */
+    /* ---------- Two-column cards ---------- */
     .syntax-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
@@ -333,7 +345,7 @@
         </p>
 
         <div class="actions">
-          <a class="btn primary" href="Crayon-1.0.1.msi" download>Download for Windows</a>
+          <a class="btn primary" href="Crayon-1.1.1.msi" download>Download for Windows</a>
           <a class="btn" href="#install">Linux &amp; macOS</a>
         </div>
       </div>
@@ -353,7 +365,11 @@
         </li>
         <li>
           <strong>User-defined syntax</strong>
-          <span>All language keywords live in the header. Edit them to translate Crayon into any human language or custom vocabulary.</span>
+          <span>A localizable beginner subset sits on top of full English Lua, with each file carrying its own command translation table in the header.</span>
+        </li>
+        <li>
+          <strong>Shareable program bundles</strong>
+          <span>Package a script with its sounds and companion files into a single <code>.cram</code> archive for easy sharing.</span>
         </li>
       </ul>
     </section>
@@ -376,17 +392,20 @@ fullrectangle 700 760 100 140</code></pre>
       </p>
     </section>
 
-<!-- ---------- User-defined syntax ---------- -->
+    <!-- ---------- User-defined syntax ---------- -->
     <section class="block" id="syntax">
       <h2>User-defined syntax</h2>
       <p class="lead">
-        Crayon separates its core engine from its surface keywords. Every command is defined in a header file, and a built-in transpiler maps your chosen keywords back to the core language before running.
+        Under the hood, Crayon supports the complete English Lua language alongside a curated, localizable subset designed for beginners. To start using your own vocabulary, edit the translation table in the program header — mapping each core command to whatever word you prefer — and write your instructions below it. Before running, the built-in transpiler reads your header and translates those commands back into the core language, while full English Lua remains available whenever you are ready to grow into it.
+      </p>
+      <p class="lead">
+        Because the translation table lives directly inside the header, the translation always travels with the code. You can share scripts across classrooms or computers without extra configuration, and if default headers or translations change in future versions of Crayon, your existing scripts will continue to run untouched.
       </p>
 
       <div class="syntax-grid">
         <div class="syntax-card">
           <h3>1. Define your commands in the header</h3>
-          <p>Replace the default English keywords with French, Spanish, or any theme a child prefers.</p>
+          <p>Replace the default English keywords in the file header with French, Spanish, or any theme a child prefers.</p>
           <pre><code># Example header mapping (French)
 clear         -> effacer
 pen           -> crayon
@@ -397,7 +416,7 @@ fullpolygon   -> polygoneplein</code></pre>
 
         <div class="syntax-card">
           <h3>2. Write code in your own language</h3>
-          <p>The transpiler handles the rest — producing the exact same house under the sun.</p>
+          <p>The transpiler maps your header words back to the core language — producing the exact same house under the sun.</p>
           <pre><code>effacer skyblue
 crayon yellow
 cercleplein 800 300 100
@@ -410,8 +429,41 @@ polygoneplein 520 600 750 420 980 600</code></pre>
       </div>
 
       <p class="hint">
-        Swap headers to localize Crayon for a classroom, invent playful command names, or share custom dialects.
+        Swap headers to localize Crayon for a classroom, invent playful command names, or share self-contained dialects.
       </p>
+    </section>
+
+    <!-- ---------- Program bundles ---------- -->
+    <section class="block" id="bundles">
+      <h2>Crayon Program bundles (<code>.cram</code>)</h2>
+      <p class="lead">
+        When a project grows beyond a single script to include sound effects, music, or helper scripts, Crayon keeps everything organized in one flat script directory using a shared filename prefix. To exchange a complete project with someone else, you can pack all matching files into a <code>.cram</code> archive (Crayon Program) — a standard zip file carrying everything the script needs.
+      </p>
+      <p class="lead">
+        Importing a <code>.cram</code> bundle unpacks its files directly into your script directory, and you can also import individual assets straight into an existing project from the menu. If a bundle shares a name with files you already have, Crayon lets you overwrite, cancel, or automatically rename the incoming prefix (for example, turning <code>trail.</code> into <code>trail-2.</code>) while updating file references inside the scripts so everything keeps working immediately.
+      </p>
+
+      <div class="syntax-grid">
+        <div class="syntax-card">
+          <h3>One prefix per project</h3>
+          <p>All files belonging to a project share the same prefix inside your script directory and pack together into <code>trail.cram</code>.</p>
+          <pre><code>trail.lua        # main script (with syntax header)
+trail.gui.lua    # companion interface script
+trail.mid        # background music
+trail.page.wav   # sound effect</code></pre>
+        </div>
+
+        <div class="syntax-card">
+          <h3>Safe import with automatic rename</h3>
+          <p>If <code>trail.lua</code> already exists, renaming on import updates the prefix and rewrites references in the scripts.</p>
+          <pre><code>trail.lua        -> trail-2.lua
+trail.mid        -> trail-2.mid
+trail.page.wav   -> trail-2.page.wav
+
+# References inside trail-2.lua update automatically:
+"trail.mid"      -> "trail-2.mid"</code></pre>
+        </div>
+      </div>
     </section>
 
     <!-- ---------- Download / install ---------- -->
@@ -423,7 +475,7 @@ polygoneplein 520 600 750 420 980 600</code></pre>
         <div class="download-card">
           <h3>Windows</h3>
           <p>Download the installer and run it. That's all.</p>
-          <a class="btn primary" href="Crayon-1.1.0.msi" download>Crayon-1.1.0.msi</a>
+          <a class="btn primary" href="Crayon-1.1.1.msi" download>Crayon-1.1.1.msi</a>
         </div>
 
         <div class="download-card">
@@ -435,7 +487,7 @@ polygoneplein 520 600 750 420 980 600</code></pre>
             <li>Follow the build instructions in the included README.</li>
           </ol>
           <a class="btn" href="https://github.com/sysaulab/crayon">Download source code</a>
-          <a class="btn" href="Crayon-1.1.0.zip">Download Universal Build (unsigned)</a>
+          <a class="btn" href="Crayon-1.1.1.zip">Download Universal Build (unsigned)</a>
         </div>
 
       </div>

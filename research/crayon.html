@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Language Was Never the Point — Polymorphism, Children, and the Localization Layer</title>
+    <meta name="description" content="A design-space retrospective: polymorphism as a spectrum from Strachey's vocabulary to user-defined cores, and why the most consequential polymorphic act for a child may be renaming a keyword in a hidden header.">
+    <link href="../text.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ========== NAV ========== -->
+    <nav>
+        <div class="container">
+            <span class="brand">Research Note</span>
+            <div class="links">
+                <a href="#what">What</a>
+                <a href="#landscape">Landscape</a>
+                <a href="#localization">Localization</a>
+                <a href="#children">Children</a>
+                <a href="#crayon">Crayon</a>
+                <a href="#status">Status</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== HERO ========== -->
+    <header class="hero">
+        <div class="container">
+            <span class="tagline">Design-Space Retrospective</span>
+            <h1>The language was never the point.</h1>
+            <p class="subtitle">
+                Polymorphism began as a claim about types: one piece of code,
+                many concrete types. But the version that reaches a child is
+                older and simpler than type theory. It is the claim that the
+                <em>name</em> of a thing can vary while the <em>thing</em>
+                stays the same. This note maps the full spectrum — from
+                Strachey’s 1967 vocabulary to user-defined cores — and then
+                zooms in on a modest point on that spectrum: a per-file,
+                editable localization header. The argument is not that this
+                point is radical. It is that it may be the only kind of
+                polymorphism a child can actually <em>use</em> without first
+                being taught what a type parameter is.
+            </p>
+            <p class="download-top" style="margin-top: 2rem;">
+                <a href="../crayon/index.html"
+                   style="display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.2rem; border: 1px solid currentColor; border-radius: 6px; text-decoration: none; font-weight: 600;">
+                    <img src="../crayon/crayon.jpg" alt="Crayon" width="32" height="32"
+                         style="display: block; border-radius: 4px;">
+                    <span>Download Crayon</span>
+                </a>
+            </p>
+        </div>
+    </header>
+
+    <!-- ========== WHAT ========== -->
+    <section id="what">
+        <div class="container">
+            <h2>What polymorphism actually names</h2>
+            <p>
+                Christopher Strachey is usually credited with introducing
+                “parametric polymorphism” in his 1967 survey, and ML was the
+                first typed language to incorporate it in 1975 .
+                Strachey’s distinction was between <em>ad hoc</em>
+                polymorphism — what we now call overloading, where the same
+                symbol invokes different operations for different types — and
+                <em>parametric</em> polymorphism, where a routine works
+                uniformly for a range of argument types . The
+                third form, <em>subtype</em> polymorphism, arrived with
+                object-oriented programming: a value of a subtype can be used
+                wherever its supertype is expected.
+            </p>
+            <p>
+                All three forms share a single structural property: they let
+                one surface name denote many underlying meanings, with the
+                system — compiler, runtime, or type checker — resolving which
+                meaning applies. The resolution can happen at compile time
+                (generics, overloading), at runtime (virtual dispatch), or by
+                inference (ML-style let-polymorphism). But the surface
+                mechanism is always a kind of <strong>controlled ambiguity</strong>.
+            </p>
+
+            <div class="highlight">
+                <p>
+                    <strong>The reframe:</strong> localization is not a
+                    separate feature from polymorphism. It is the same
+                    operation applied at a different layer. Where parametric
+                    polymorphism lets one function stand for many types, a
+                    localization table lets one keyword stand for many
+                    spellings. The core semantics is fixed; the surface
+                    vocabulary is polymorphic.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== LANDSCAPE ========== -->
+    <section id="landscape">
+        <div class="container">
+            <h2>The landscape: how far can the surface bend?</h2>
+            <p>
+                If we treat “polymorphism” broadly as <em>the degree to which
+                the language’s surface can take many forms</em>, the design
+                space runs from fixed lexicons to fully user-defined cores.
+                The table below is not a ranking. It is a map of where the
+                control sits and what the user is allowed to change.
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Level</th>
+                        <th>Example</th>
+                        <th>Core fixed?</th>
+                        <th>What the user controls</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Ad-hoc / overloading</td>
+                        <td>C++ operators, Java method overloads</td>
+                        <td>Yes</td>
+                        <td>Which types a name applies to</td>
+                    </tr>
+                    <tr>
+                        <td>Parametric</td>
+                        <td>Haskell, ML, Java generics</td>
+                        <td>Yes</td>
+                        <td>Type arguments, not syntax</td>
+                    </tr>
+                    <tr>
+                        <td>Surface lexicon</td>
+                        <td>Localized keywords, editable headers</td>
+                        <td>Yes</td>
+                        <td>Spelling of the fixed vocabulary</td>
+                    </tr>
+                    <tr>
+                        <td>Language-oriented</td>
+                        <td>Racket <code>#lang</code></td>
+                        <td>Small core, many languages</td>
+                        <td>Parser, expander, whole module language</td>
+                    </tr>
+                    <tr>
+                        <td>Flexibly extensible syntax</td>
+                        <td>MOSTflexiPL</td>
+                        <td>Type system fixed, grammar open</td>
+                        <td>Operators, precedence, declaration forms</td>
+                    </tr>
+                    <tr>
+                        <td>Runtime-mutable syntax</td>
+                        <td>Katahdin</td>
+                        <td>No fixed surface</td>
+                        <td>Grammar and semantics, at runtime</td>
+                    </tr>
+                    <tr>
+                        <td>User-defined typing rules</td>
+                        <td>Dedukti, Lean 4 elaborators</td>
+                        <td>Kernel fixed</td>
+                        <td>Theory encodings, rewrite rules</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                The first three rows are ordinary polymorphism: the language’s
+                definition does not change. The middle rows are
+                <strong>language-oriented programming</strong>: Racket
+                describes itself as “more of an idea about programming
+                languages than a language in the usual sense,” where macros
+                extend a base language and alternate parsers can construct an
+                entirely new one from the ground up . A
+                <code>#lang</code> line declares the base language, and users
+                can define their own languages whose names map to a reader
+                module .
+            </p>
+            <p>
+                MOSTflexiPL goes further in one direction: users can define
+                new operators, control structures, type constructors, and
+                declaration forms “almost as easily as functions” without
+                sacrificing static type safety . Katahdin goes
+                further in another: its syntax and semantics are mutable at
+                runtime, so the running program can modify the language
+                definition itself . Dedukti sits at the far end of
+                the typing dimension: its core is a logical framework
+                parametrized by user-supplied rewrite rules, so the user
+                effectively supplies the theory the type checker enforces
+                .
+            </p>
+            <p>
+                None of these are mainstream children’s languages. That is not
+                an accident. The power of a user-defined core comes with a
+                cost: metatheory, tooling, error recovery, and the cognitive
+                load of understanding <em>what a language definition is</em>
+                before you can change it.
+            </p>
+        </div>
+    </section>
+
+    <!-- ========== LOCALIZATION ========== -->
+    <section id="localization">
+        <div class="container">
+            <h2>Localization is a polymorphism problem, and a political one</h2>
+            <p>
+                Translating a programming language’s keywords is one of the
+                oldest ideas in the field, and one of the most resisted.
+                Python’s keyword-localization debates from the 2000s and 2010s
+                show the tension clearly: one side argues that non-English
+                keywords lower the entrance barrier for students; the other
+                warns that mixing translated keywords with English library
+                names makes source code <em>harder</em> to read, not easier
+                . C++ committee discussions raised a parallel
+                concern: carving out keywords in every natural language
+                reduces the space of valid identifiers in <em>all</em> of
+                them .
+            </p>
+            <p>
+                The deeper issue is that a programming language is not only a
+                notation for the machine. It is also a notation for a
+                <em>community</em>. Keywords carry the history of the
+                community that coined them, and translating them is not a
+                neutral operation: it changes what the language feels like,
+                who it feels addressed to, and what code copied from a
+                tutorial will look like. This is why “just translate the
+                keywords” is never just a translate table in practice. It is a
+                claim about who the language belongs to.
+            </p>
+
+            <div class="highlight">
+                <p>
+                    <strong>The localization claim:</strong> a keyword is not
+                    a string. It is a name with a history. Localizing it is a
+                    polymorphic act — one semantic role, many surface names —
+                    and like all polymorphic acts, it buys generality at the
+                    cost of a resolution rule. The rule can be a global
+                    locale, a per-file table, or a user-defined alias. The
+                    choice of <em>where the rule lives</em> is the design
+                    decision.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== CHILDREN ========== -->
+    <section id="children">
+        <div class="container">
+            <h2>What children can actually use</h2>
+            <p>
+                The pedagogical tradition has known for decades that children
+                can extend a language long before they can explain a type
+                system. Logo’s power, as one 1981 account put it, is that
+                “the same process used by the designer of a simplified
+                language is immediately available to the children so they can
+                begin to create and extend their own language” — a child can
+                define <code>T</code> as a triangle and use it as a new
+                command . That is a user-defined abstraction, but
+                it is not a user-defined <em>grammar</em>. The core syntax
+                stays fixed; the child adds vocabulary.
+            </p>
+            <p>
+                Snap! has pushed further into object-oriented territory:
+                sprites as first-class objects, prototypical inheritance, and
+                polymorphism through message dispatch . The
+                designers’ framing is instructive: they want to “empower” kids
+                to explore high-level concepts, not to teach them the
+                “thou-shalt-nots” of professional language design .
+                The ambition is real, but the mechanism is still a fixed
+                surface with a growing semantic repertoire.
+            </p>
+            <p>
+                The pattern across Logo, Scratch, Snap!, and similar
+                environments is consistent: children can handle
+                <strong>vocabulary extension</strong> and
+                <strong>dispatch polymorphism</strong> long before they can
+                handle <strong>type-parameter polymorphism</strong> or
+                <strong>user-defined syntax</strong>. This is not a limitation
+                of children. It is a statement about which polymorphism is
+                <em>operationally</em> visible. A child can see that
+                <code>forward</code> moves the turtle. They cannot see a type
+                parameter.
+            </p>
+        </div>
+    </section>
+
+    <!-- ========== CRAYON ========== -->
+    <section id="crayon">
+        <div class="container">
+            <h2>Crayon: micro-localization as a modest polymorphism</h2>
+            <p>
+                Crayon is a small animated drawing language for children. Its
+                core semantics is fixed: a loop, a pen, shapes, a flip. Its
+                localization mechanism is a <strong>per-file header</strong>
+                that maps English command names to local names. The header is
+                generated for free when a non-English file is created, hidden
+                in the editor unless touched, and editable in place. The table
+                that ships in the French tutorial maps <code>loop</code> to
+                <code>boucle</code>, <code>flipon</code> to
+                <code>animation</code>, and roughly eighty other names. The
+                parser, the AST, and the runtime are identical across locales.
+                Only the surface lexicon changes.
+            </p>
+            <p>
+                Three properties make this more than a translate table:
+            </p>
+            <ul>
+                <li>
+                    <strong>It is per-file, not per-machine.</strong> The
+                    localization is a property of the document, not of an
+                    environment setting. A file can carry its own vocabulary,
+                    and a user can add an alias without asking anyone’s
+                    permission.
+                </li>
+                <li>
+                    <strong>Collisions are caught at transpile time.</strong>
+                    If two English names map to the same local word, the
+                    transpiler raises an error rather than silently shadowing.
+                    This is the resolution rule that makes the polymorphism
+                    safe.
+                </li>
+                <li>
+                    <strong>Crayon errors are localized; Lua errors are
+                    not — yet.</strong> The error-message layer is the next
+                    seam. A parse error in a French file can speak French; a
+                    runtime error from the underlying Lua engine still speaks
+                    English. That is an honest limit, and it is the same limit
+                    every localization effort hits: the surface is easy, the
+                    diagnostics are hard.
+                </li>
+            </ul>
+
+            <div class="metrics">
+                <div class="metric">
+                    <div class="value">1</div>
+                    <div class="label">Editable header per file</div>
+                </div>
+                <div class="metric">
+                    <div class="value">0</div>
+                    <div class="label">Global configuration required</div>
+                </div>
+                <div class="metric">
+                    <div class="value">∞</div>
+                    <div class="label">Personal dialects possible</div>
+                </div>
+                <div class="metric">
+                    <div class="value">N</div>
+                    <div class="label">Collisions caught at transpile time</div>
+                </div>
+            </div>
+
+            <p>
+                The hidden-until-touched header is the crucial detail. It means
+                the default experience is a fixed, predictable language: a
+                child who never opens the header sees a French Crayon, and the
+                illusion is complete. A child who <em>does</em> open it
+                discovers that the language is not fixed at all — it is a
+                local agreement, and they are allowed to renegotiate it. That
+                is the same discovery Racket’s <code>#lang</code> makes
+                possible, but scoped to the one layer that does not require a
+                compiler course to touch.
+            </p>
+        </div>
+    </section>
+
+    <!-- ========== STATUS ========== -->
+    <section id="status">
+        <div class="container">
+            <h2>What this is — and what it is not</h2>
+            <p>
+                This is <strong>surface-lexical polymorphism</strong>: a fixed
+                core with a swappable vocabulary, where the vocabulary is
+                owned by the file and editable by its author. It does not let
+                a user define new syntax, new typing rules, or new semantics.
+                In the landscape above, it sits with the localized keywords
+                row, one step below language-oriented programming and several
+                steps below MOSTflexiPL or Katahdin.
+            </p>
+            <p>
+                It is not a competitor to Racket’s <code>#lang</code>, and it
+                should not be presented as one. Racket lets a user define a
+                language at the reader level, with a custom parser and
+                expander . Crayon lets a user rename the commands
+                of an existing language. Those are different claims. The
+                interesting thing is not that Crayon is as powerful as Racket.
+                It is that Crayon’s mechanism is <em>powerful enough for the
+                audience</em>, and that the audience is the constraint that
+                matters.
+            </p>
+            <p>
+                It is also not a complete localization story. The header
+                handles commands, but not the Lua runtime’s diagnostics, and
+                not the deeper question of whether a child who edits the
+                header should be told that they are now writing a language that
+                no tutorial will recognize. Those are real limits, and they
+                are worth naming rather than hiding.
+            </p>
+
+            <div class="highlight">
+                <p>
+                    <strong>The honest summary:</strong> Crayon’s localization
+                    layer is a small, correct solution to a problem that the
+                    mainstream literature mostly discusses in the abstract.
+                    It makes the language polymorphic at the layer a child can
+                    see and touch. That is not the whole of polymorphism. It
+                    is the part of polymorphism that a child can use on the
+                    first day.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer>
+        <div class="container">
+            <p class="download-bottom" style="margin-bottom: 2rem;">
+                <a href="../crayon/index.html"
+                   style="display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.2rem; border: 1px solid currentColor; border-radius: 6px; text-decoration: none; font-weight: 600;">
+                    <img src="../crayon/crayon.jpg" alt="Crayon" width="32" height="32"
+                         style="display: block; border-radius: 4px;">
+                    <span>Download Crayon</span>
+                </a>
+            </p>
+            <p>
+                <strong>Research Note</strong> — written as a companion to the
+                Crayon tutorial and the JavaScript Stream retrospective, in the
+                same tone: measured, honest about limits, and careful about
+                what a design does and does not claim.
+            </p>
+            <p>
+                Sources consulted include Strachey’s 1967 survey via the Go
+                generics history, Racket’s <code>#lang</code> documentation,
+                the MOSTflexiPL paper, Katahdin’s thesis abstract, Dedukti’s
+                logical-framework report, the Snap! OOP pedagogy paper, and
+                the Python/C++ keyword-localization discussions. Where this
+                note and the primary sources disagree, the sources are
+                correct.
+            </p>
+            <p style="margin-top: 1.5rem; font-size: 0.8rem; color: #444;">
+                The central claim is not that micro-localization is a new idea.
+                It is that the old idea — one semantics, many spellings — is
+                the version of polymorphism that survives contact with a
+                child, and that designing for that survival is a legitimate
+                research program.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
